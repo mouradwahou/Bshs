@@ -1,0 +1,269 @@
+<!doctype html>
+
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>مراد — مساعد ذكاء اصطناعي محلي (Single File)</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#06b6d4; --glass: rgba(255,255,255,0.04);
+      --muted: #9aa4b2; --success: #10b981;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial; background: linear-gradient(180deg,#071029 0%, #0f1724 100%); color:#e6eef6}
+    .app{max-width:980px;margin:32px auto;padding:20px}
+    header{display:flex;align-items:center;gap:16px}
+    .logo{width:64px;height:64px;background:linear-gradient(135deg,var(--accent),#7c3aed);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;box-shadow:0 6px 20px rgba(3,7,18,0.6)}
+    h1{font-size:20px;margin:0}
+    p.lead{color:var(--muted);margin:4px 0 20px}.grid{display:grid;grid-template-columns:1fr 360px;gap:18px}
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:14px;padding:14px;box-shadow:0 6px 30px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+
+/* Chat area */
+.chat{height:480px;display:flex;flex-direction:column}
+.messages{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:78%;padding:12px;border-radius:10px}
+.user{align-self:flex-end;background:linear-gradient(180deg,#0b1220,#071029);border:1px solid rgba(255,255,255,0.03)}
+.ai{align-self:flex-start;background:linear-gradient(180deg,#07202b,#022b3a);border:1px solid rgba(255,255,255,0.04)}
+
+.controls{display:flex;gap:8px;padding-top:10px}
+.input{flex:1;display:flex;gap:8px}
+textarea{resize:none;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit;min-height:56px}
+button{background:var(--accent);border:none;padding:10px 12px;border-radius:10px;color:#022;cursor:pointer;font-weight:600}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+
+/* Right side helpers */
+.panel{display:flex;flex-direction:column;gap:12px}
+.tool{padding:10px;border-radius:10px;background:var(--glass)}
+.tool h3{margin:0 0 8px;color:#dff5fb}
+.palette{display:flex;gap:6px}
+.swatch{width:36px;height:36px;border-radius:6px;box-shadow:inset 0 -6px 20px rgba(0,0,0,0.25)}
+
+footer{margin-top:18px;color:var(--muted);font-size:13px;text-align:center}
+
+/* Responsive */
+@media (max-width:980px){.grid{grid-template-columns:1fr;}.chat{height:420px}.logo{width:48px;height:48px}}
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo">M</div>
+      <div>
+        <h1>مراد — مساعد ذكاء اصطناعي محلي</h1>
+        <p class="lead">صفحة تفاعلية بملف واحد: HTML + CSS + JS — تجربة "ذكاء" قابلة للتعديل على جهازك. جرّبها الآن!</p>
+      </div>
+    </header><div class="grid">
+  <main class="card chat" role="main">
+    <div class="messages" id="messages" aria-live="polite"></div>
+
+    <div class="controls">
+      <div class="input">
+        <textarea id="userInput" placeholder="اكتب سؤالك أو وصف المشروع هنا..." aria-label="أدخل رسالة"></textarea>
+        <button id="sendBtn">سؤال</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn-ghost" id="saveConv">حفظ</button>
+        <button class="btn-ghost" id="clearConv">مسح</button>
+      </div>
+    </div>
+  </main>
+
+  <aside class="panel">
+    <div class="card tool">
+      <h3>أدوات الذكاء</h3>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn-ghost" onclick="generateBio()">انشئ سيرة جذابة</button>
+        <button class="btn-ghost" onclick="analyzeText()">حلل النص (كلمات مفتاحية + موجز)</button>
+        <button class="btn-ghost" onclick="designPalette()">اقترح نظام ألوان</button>
+        <button class="btn-ghost" onclick="explainCode()">اشرح شيفرة بسيطة</button>
+      </div>
+    </div>
+
+    <div class="card tool">
+      <h3>عينة ألوان</h3>
+      <div class="palette" id="palette"></div>
+      <small style="color:var(--muted)">اضغط "اقترح نظام ألوان" للحصول على لوحة متناسقة.</small>
+    </div>
+
+    <div class="card tool">
+      <h3>التعليمات</h3>
+      <ol style="color:var(--muted);padding-left:16px;margin:0">
+        <li>اكتب سؤالك واضغط "سؤال".</li>
+        <li>جرب أدوات اليمين لتوليد نص/ألوان/تحليل.</li>
+        <li>يمكنك تعديل الشيفرة مباشرة - كل شيء يعمل داخل المتصفح.</li>
+      </ol>
+    </div>
+  </aside>
+</div>
+
+<footer>هذا مشروع تعليمي صغير — ليس اتصالاً حقيقياً لسيرفر ذكاء اصطناعي. كل المعالجة محليّة في متصفحك.</footer>
+
+  </div>  <script>
+    // --- Simple local "AI" engine: combo of templates + heuristics + tiny markov-like generator
+    const messagesEl = document.getElementById('messages');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const saveConv = document.getElementById('saveConv');
+    const clearConv = document.getElementById('clearConv');
+    const paletteEl = document.getElementById('palette');
+
+    // Load conversation from localStorage if exists
+    const STORAGE_KEY = 'murad_local_ai_conv_v1';
+    let convo = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+    function renderMessages(){
+      messagesEl.innerHTML = '';
+      convo.forEach(m=>{
+        const div = document.createElement('div');
+        div.className = 'msg ' + (m.role==='user'? 'user' : 'ai');
+        div.innerHTML = `<div style="font-size:13px;color:var(--muted);margin-bottom:6px">${m.role==='user'? 'أنت' : 'الذكاء'}</div><div>${escapeHtml(m.text).replace(/\n/g,'<br>')}</div>`;
+        messagesEl.appendChild(div);
+      });
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function escapeHtml(s){return s.replace(/[&<>\"]/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','\\':'&#92;','"':'&quot;' }[c]));}
+
+    function pushUser(text){
+      convo.push({role:'user',text});
+      renderMessages();
+    }
+    function pushAI(text){
+      convo.push({role:'ai',text});
+      renderMessages();
+    }
+
+    // Basic corpus for generating creative replies (small, local)
+    const CORPUS = [
+      'مبدع', 'ذكي', 'فعّال', 'مرتّب', 'جذّاب', 'عملي', 'اجتماعي', 'مستقل', 'طموح', 'متمرّس',
+      'تصميم', 'برمجة', 'ذكاء اصطناعي', 'كرة قدم', 'كرة سلة', 'رسم', 'تعلم الإنجليزية'
+    ];
+
+    // Tiny Markov-ish generator: chain length 2 from example sentences
+    const sampleSentences = [
+      'أحب تجربة أفكار جديدة في التصميم والبرمجة.',
+      'التدريب في الملعب ينعكس على تركيزي الذهني أثناء البرمجة.',
+      'الرسم يساعدني على تحويل الأفكار البسيطة إلى تصاميم واضحة.',
+      'التعلم المستمر، وخاصة اللغة والبرمجة، يفتح أبواباً جديدة.'
+    ];
+
+    function tinyGenerate(prompt){
+      // If prompt contains keywords, produce targeted template
+      const low = prompt.toLowerCase();
+      if(/سيرة|bio|نبذة|وصف|describe/.test(low)) return generateBioText(prompt);
+      if(/ألوان|لون|palette/.test(low)) return suggestPaletteText(prompt);
+      // fallback: mix template + random sentence
+      const pick = sampleSentences[Math.floor(Math.random()*sampleSentences.length)];
+      return `فهمت: "${prompt}". ${pick} كما أستطيع اقتراح خطوات عملية لتنفيذ فكرتك.`;
+    }
+
+    // --- AI tools implementations ---
+    function generateBioText(context=''){
+      const name = 'مراد';
+      const hobbies = ['كرة قدم','كرة سلة','الرسم','البرمجة'];
+      const skills = ['تصميم','برمجة','محاولة إنشاء ذكاء اصطناعي','تعلم الإنجليزية'];
+      const line1 = `${name} شخص مستقل ومبدع، يجمع بين النشاط البدني والحس التقني.`;
+      const line2 = `يستمتع بـ ${hobbies.slice(0,3).join('، ')}، ويكرّس وقته للـ ${skills[0]} و${skills[2]}.`;
+      const line3 = `يسعى للتطوّر الذاتي بتعلّم اللغة الإنجليزية ويعطي تفاصيل دقيقة في أعماله التصميمية.`;
+      return `${line1}\n${line2}\n${line3}`;
+    }
+
+    function suggestPaletteText(){
+      return 'اقترح لوحة ألوان متدرجة تحتوي على درجات أزرق بحرّي، زهري فاتح، وأخضر هادئ. يمكنك استخدام هذه الألوان في خلفيات، أزرار، ونصوص تمييز.';
+    }
+
+    function analyzeTextLocal(text){
+      // simple keyword extraction: count word frequency after removing stopwords
+      const stop = new Set(['و','في','من','على','إلى','الذي','التي','هو','هي','أن','إن','ما','لا','كل','قد']);
+      const words = text.replace(/[.,؟!?؛:()"']/g,' ').split(/\s+/).map(w=>w.trim()).filter(Boolean);
+      const freq = {};
+      words.forEach(w=>{
+        const lw = w.toLowerCase();
+        if(lw.length<2) return; if(stop.has(lw)) return;
+        freq[lw] = (freq[lw]||0)+1;
+      });
+      const keys = Object.keys(freq).sort((a,b)=>freq[b]-freq[a]).slice(0,6);
+      const summary = words.slice(0,20).join(' ') + (words.length>20? '...':'');
+      return {keys,summary};
+    }
+
+    function designPalette(){
+      // generate a pleasing palette programmatically
+      const palettes = [ ['#083344','#0ea5a4','#7dd3fc','#bde0ea'], ['#07122b','#1e293b','#7c3aed','#06b6d4'], ['#052e2b','#065f46','#10b981','#a7f3d0'] ];
+      const p = palettes[Math.floor(Math.random()*palettes.length)];
+      paletteEl.innerHTML = '';
+      p.forEach(c=>{
+        const sw = document.createElement('div'); sw.className='swatch'; sw.style.background = c;
+        paletteEl.appendChild(sw);
+      });
+      pushAI('هذه لوحة ألوان مقترحة: ' + p.join('  '));
+    }
+
+    function generateBio(){
+      const text = generateBioText();
+      pushAI(text);
+    }
+
+    function analyzeText(){
+      const lastUser = convo.slice().reverse().find(m=>m.role==='user');
+      const text = lastUser? lastUser.text : prompt('أدخل نص لتحليله (صغير)');
+      if(!text) return;
+      const {keys,summary} = analyzeTextLocal(text);
+      pushAI(`موجز: ${summary}\nكلمات مفتاحية محتملة: ${keys.join(', ')}`);
+    }
+
+    function explainCode(){
+      const sample = `function add(a,b){ return a+b }`;
+      pushAI('أرسل لي شيفرة صغيرة لأشرحها أو سأشرح المثال التالي:\n' + sample + '\nشرح: هذه دالة بسيطة تجمع رقمين معًا وتعيد الناتج.');
+    }
+
+    // send handler: uses tinyGenerate
+    sendBtn.addEventListener('click', ()=>{
+      const text = userInput.value.trim(); if(!text) return;
+      pushUser(text);
+      userInput.value = '';
+      // simulate thinking
+      pushAI('...');
+      setTimeout(()=>{
+        // remove last placeholder
+        if(convo[convo.length-1] && convo[convo.length-1].text==='...') convo.pop();
+        const reply = tinyGenerate(text);
+        pushAI(reply);
+      }, 600 + Math.random()*600);
+    });
+
+    // save and clear
+    saveConv.addEventListener('click', ()=>{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(convo));
+      pushAI('تم حفظ المحادثة محليًا.');
+    });
+    clearConv.addEventListener('click', ()=>{
+      convo = [];
+      localStorage.removeItem(STORAGE_KEY);
+      renderMessages();
+    });
+
+    // initialize
+    if(convo.length===0){
+      pushAI('مرحبًا مراد! أنا مساعد ذكاء اصطناعي محلي. جرّب أن تكتب: "اكتب سيرة عني" أو "اقترح نظام ألوان".');
+    } else renderMessages();
+
+    // small helpers for exported features
+    // --- Function to allow quick code generation for the user (example) ---
+    function makeSimpleAIProject(){
+      return `// مثال: دالة بسيطة لتحليل نص
+function countWords(text){
+  return text.split(/\s+/).filter(Boolean).length;
+}`;
+    }
+
+    // Expose functions to global so UI buttons can call them
+    window.generateBio = generateBio;
+    window.analyzeText = analyzeText;
+    window.designPalette = designPalette;
+    window.explainCode = explainCode;
+
+  </script></body>
+</html>
